@@ -1281,7 +1281,7 @@
         ===================================================== */
 
         const GPS_MAX_ACCURACY_METERS = 100;
-        const GPS_SESSION_TIMEOUT_MS = 25000;
+        const GPS_SESSION_TIMEOUT_MS = 45000;
         const GPS_MIN_VALID_ACCURACY_METERS = 5000;
 
         let gpsWatchId = null;
@@ -1465,7 +1465,7 @@
 
                 {
                     enableHighAccuracy: true,
-                    timeout: 10000,
+                    timeout: 30000,
                     maximumAge: 0
                 }
             );
