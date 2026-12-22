@@ -1687,6 +1687,100 @@ def road_transparency(
 
 
 # ============================================================
+# CIVICLENS PUBLIC STATISTICS
+# ============================================================
+
+@app.get("/public-statistics")
+def public_statistics():
+
+    connection = None
+
+    try:
+
+        connection = get_db()
+        cursor = connection.cursor()
+
+        # Total reports and AI statistics
+        cursor.execute("""
+            SELECT
+                COUNT(*)::int AS total_reports,
+
+                COUNT(*) FILTER (
+                    WHERE ai_damage_detected = TRUE
+                )::int AS ai_detected_reports,
+
+                COALESCE(
+                    ROUND(
+                        AVG(ai_highest_confidence)::numeric,
+                        2
+                    ),
+                    0
+                )::float AS average_ai_confidence
+
+            FROM road_issues
+        """)
+
+        summary = cursor.fetchone()
+
+        # Reports grouped by issue type
+        cursor.execute("""
+            SELECT
+                issue_type,
+                COUNT(*)::int AS total
+
+            FROM road_issues
+
+            GROUP BY issue_type
+            ORDER BY total DESC
+        """)
+
+        issue_types = cursor.fetchall()
+
+        # Reports grouped by status
+        cursor.execute("""
+            SELECT
+                status,
+                COUNT(*)::int AS total
+
+            FROM road_issues
+
+            GROUP BY status
+            ORDER BY total DESC
+        """)
+
+        statuses = cursor.fetchall()
+
+        return {
+            "success": True,
+            "public_statistics": {
+                "total_reports": summary["total_reports"],
+                "ai_detected_reports": summary["ai_detected_reports"],
+                "average_ai_confidence": summary["average_ai_confidence"],
+                "reports_by_issue_type": [
+                    dict(row) for row in issue_types
+                ],
+                "reports_by_status": [
+                    dict(row) for row in statuses
+                ]
+            }
+        }
+
+    except Exception as error:
+
+        print("PUBLIC STATISTICS ERROR:", error)
+
+        return {
+            "success": False,
+            "error": str(error)
+        }
+
+    finally:
+
+        if connection:
+            connection.close()
+
+
+# ============================================================
 # AI STATUS
 # ============================================================
 
